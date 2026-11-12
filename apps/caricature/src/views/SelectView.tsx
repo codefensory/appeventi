@@ -16,7 +16,7 @@ export const SelectView = () => {
   const handleNext = () => {
     if (selectedIdx !== null && generatedImages[selectedIdx]) {
       setSelectedImage(generatedImages[selectedIdx]);
-      setView("form");
+      setView("download");
     }
   };
 

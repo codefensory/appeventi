@@ -73,7 +73,7 @@ export const GeneratingView = () => {
             cx="225"
             cy="225"
             r="215"
-            stroke="#000000"
+            stroke="currentColor"
             strokeWidth="4"
             strokeDasharray="1200 180"
             strokeDashoffset="0"

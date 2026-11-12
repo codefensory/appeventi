@@ -8,23 +8,9 @@ import { CameraView } from "./views/CameraView";
 import { GeneratingView } from "./views/GeneratingView";
 import { SelectView } from "./views/SelectView";
 import { DownloadView } from "./views/DownloadView";
-import { FormView } from "./views/FormView";
-import { AdminView } from "./views/AdminView";
 
 const CustomView: typeof View = ({ viewId, children }) => (
-  <View
-    viewId={viewId}
-    style={{
-      background: "white",
-      boxShadow:
-        "rgba(0, 0, 0, 0.25) 0px 50px 80px -40px, rgba(0, 0, 0, 0.1) 0px 0px 0px 1px",
-    }}
-  >
-    <div className="view-shadow" />
-    <div
-      className="view-texture"
-      style={{ backgroundImage: "url(background.png)" }}
-    />
+  <View viewId={viewId} style={{ background: "#ffffff" }}>
     <div className="view-content">{children}</div>
   </View>
 );
@@ -54,9 +40,6 @@ const App = () => {
         <CustomView viewId="select">
           <SelectView />
         </CustomView>
-        <CustomView viewId="form">
-          <FormView />
-        </CustomView>
         <CustomView viewId="download">
           <DownloadView />
         </CustomView>
@@ -77,6 +60,5 @@ const App = () => {
 };
 
 const root = ReactDOM.createRoot(document.getElementById("app") as HTMLElement);
-const isAdminRoute = window.location.pathname.replace(/\/+$/, "") === "/admin";
 
-root.render(isAdminRoute ? <AdminView /> : <App />);
+root.render(<App />);

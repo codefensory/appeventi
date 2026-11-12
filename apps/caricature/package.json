@@ -35,7 +35,6 @@
     "vite": "^5.4.19"
   },
   "dependencies": {
-    "@libsql/client": "^0.18.0",
     "@module-federation/enhanced": "^0.8.9",
     "dotenv": "^17.0.1",
     "embla-carousel-auto-scroll": "^8.6.0",

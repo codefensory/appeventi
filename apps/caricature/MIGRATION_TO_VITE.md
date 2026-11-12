@@ -66,26 +66,20 @@ npm run build:start
 ## Notas técnicas
 
 - La configuración está en formato `.mjs` para compatibilidad con ES modules
-- Las variables `VITE_*` se exponen al frontend; las credenciales de Turso y OpenAI se mantienen únicamente en el servidor
+- Las variables `VITE_*` se exponen al frontend; la credencial de OpenAI se mantiene únicamente en el servidor
 - El Module Federation funciona igual que antes
 - El puerto 8080 se mantiene para compatibilidad con la configuración existente
 
 ## Funciones serverless y variables privadas
 
-Las funciones de Vercel están en `api/`:
+La aplicación no usa base de datos. La única función de Vercel está en `api/`:
 
-- `POST /api/contact`: guarda los datos del formulario en Turso.
 - `POST /api/generate`: llama a OpenAI sin exponer la clave al navegador.
 
 En Vercel deben configurarse estas variables privadas, sin el prefijo `VITE_`:
 
 ```env
-TURSO_DATABASE_URL=...
-TURSO_AUTH_TOKEN=...
 OPENAI_API_KEY=...
-# Solo en el despliegue que expondrá /admin.
-ADMIN_PASSWORD=...
-ADMIN_SESSION_SECRET=...
 ```
 
 Las únicas variables `VITE_` son las públicas de Cloudinary. Para probar frontend y funciones localmente:

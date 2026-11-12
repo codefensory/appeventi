@@ -3,11 +3,19 @@ import QRCode from "react-qr-code";
 import { Button } from "../components/Button";
 import { useEffect, useState } from "react";
 import { BrandLogo } from "../components/BrandLogo";
-import { APP } from "../lib/apps";
 
 const CLOUDINARY_UPLOAD_PRESET = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET;
 const CLOUDINARY_CLOUD_NAME = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME;
 const CLOUDINARY_API = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`;
+
+const loadImage = (src: string, crossOrigin?: "anonymous") =>
+  new Promise<HTMLImageElement>((resolve, reject) => {
+    const image = new window.Image();
+    if (crossOrigin) image.crossOrigin = crossOrigin;
+    image.onload = () => resolve(image);
+    image.onerror = reject;
+    image.src = src;
+  });
 
 export const DownloadView = () => {
   const storedSelectedImage = useViewStore((s) => s.selectedImage);
@@ -23,7 +31,6 @@ export const DownloadView = () => {
       return ejemplos[Math.floor(Math.random() * ejemplos.length)];
     })();
   const setView = useViewStore((s) => s.setView);
-  const clearContactFormData = useViewStore((s) => s.clearContactFormData);
 
   const [cloudinaryUrl, setCloudinaryUrl] = useState<string | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
@@ -45,42 +52,24 @@ export const DownloadView = () => {
           return;
         }
 
-        // 1. Cargar imagen original (caricatura)
-        const img = await new Promise<HTMLImageElement>((resolve, reject) => {
-          const image = new window.Image();
-          image.crossOrigin = "anonymous";
-          image.onload = () => resolve(image);
-          image.onerror = reject;
-          image.src = selectedImage;
-        });
-
-        // 2. Cargar el marco y el logo de la aplicación.
-        const [frame, logo] = await Promise.all([
-          new Promise<HTMLImageElement>((resolve, reject) => {
-            const image = new window.Image();
-            image.onload = () => resolve(image);
-            image.onerror = reject;
-            image.src = "/frame.png";
-          }),
-          new Promise<HTMLImageElement>((resolve, reject) => {
-            const image = new window.Image();
-            image.onload = () => resolve(image);
-            image.onerror = reject;
-            image.src = APP.logoSrc;
-          }),
+        // 1. Cargar imagen original (caricatura) y el arte de la marca.
+        const img = await loadImage(selectedImage, "anonymous");
+        const [logo, message] = await Promise.all([
+          loadImage("/logo.png"),
+          loadImage("/message.png"),
         ]);
 
-        // 3. Crear canvas del tamaño del marco
+        // 2. Lienzo final: fondo blanco sólido.
         const canvas = document.createElement("canvas");
-        canvas.width = frame.width;
-        canvas.height = frame.height;
+        canvas.width = 1164;
+        canvas.height = 1318;
         const ctx = canvas.getContext("2d");
         if (!ctx) throw new Error("No se pudo crear el contexto del canvas");
 
-        // 4. Dibujar el marco como fondo
-        ctx.drawImage(frame, 0, 0, frame.width, frame.height);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-        // 5. Dibujar la imagen generada con las esquinas redondeadas.
+        // 3. Caricatura con esquinas redondeadas.
         ctx.save();
         ctx.beginPath();
         ctx.roundRect(40, 25, 1084, 1084, 32);
@@ -88,45 +77,43 @@ export const DownloadView = () => {
         ctx.drawImage(img, 40, 25, 1084, 1084);
         ctx.restore();
 
-        // 6. Reemplazar la identidad fija del marco por la de la aplicación.
-        // El área inferior del marco está reservada para el logo y el mensaje.
-        ctx.fillStyle = "#ffffff";
-        ctx.fillRect(0, 1110, canvas.width, canvas.height - 1110);
+        // 3. Logo y mensaje como imágenes, sin texto dibujado.
+        const drawContained = (
+          image: HTMLImageElement,
+          centerX: number,
+          centerY: number,
+          maxWidth: number,
+          maxHeight: number,
+        ) => {
+          const scale = Math.min(
+            maxWidth / image.width,
+            maxHeight / image.height,
+          );
+          const width = image.width * scale;
+          const height = image.height * scale;
+          ctx.drawImage(
+            image,
+            centerX - width / 2,
+            centerY - height / 2,
+            width,
+            height,
+          );
+        };
 
-        const maxLogoWidth = 310;
-        const maxLogoHeight = 110;
-        const logoScale = Math.min(
-          maxLogoWidth / logo.width,
-          maxLogoHeight / logo.height,
-        );
-        const logoWidth = logo.width * logoScale;
-        const logoHeight = logo.height * logoScale;
-        ctx.drawImage(
-          logo,
-          80,
-          1170 + (maxLogoHeight - logoHeight) / 2,
-          logoWidth,
-          logoHeight,
-        );
+        drawContained(logo, canvas.width / 2, 1150, 430, 80);
+        drawContained(message, canvas.width / 2, 1245, 500, 95);
 
-        ctx.fillStyle = "#000000";
-        ctx.font = "700 36px Comfortaa, Arial, sans-serif";
-        ctx.textAlign = "right";
-        APP.photoMessage.forEach((line, index) => {
-          ctx.fillText(line, 1080, 1200 + index * 42);
-        });
-
-        // 7. Guardar preview del canvas
+        // 5. Guardar preview del canvas
         const dataUrl = canvas.toDataURL("image/png");
         if (isMounted) setPreviewUrl(dataUrl);
 
-        // 8. Convertir canvas a blob
+        // 6. Convertir canvas a blob
         const blob = await new Promise<Blob | null>((resolve) =>
           canvas.toBlob(resolve, "image/png"),
         );
         if (!blob) throw new Error("No se pudo convertir el canvas a imagen");
 
-        // 9. Subir a Cloudinary
+        // 7. Subir a Cloudinary
         const formData = new FormData();
         formData.append("file", blob, "caricatura.png");
         formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
@@ -198,10 +185,7 @@ export const DownloadView = () => {
           </div>
           <Button
             className="download-button"
-            onClick={() => {
-              clearContactFormData();
-              setView("home");
-            }}
+            onClick={() => setView("home")}
             disabled={loading}
           >
             Finalizar

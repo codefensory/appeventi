@@ -14,8 +14,8 @@ const KEEP_PHOTO =
   "Keep the same clothing and hairstyle. Only the facial features are exaggerated.";
 
 const prompts = [
-  `${KEEP_PHOTO} A very funny black and white caricature with exaggerated features. Identify the flaws and make them even bigger. Make it very funny. White and gray gradient background. Don't make it so ugly, make it pretty but very funny. Digital art. Portrait photo type`,
-  `${KEEP_PHOTO} A very funny black and white caricature with exaggerated features. Identify the flaws and make them even bigger. Make it very funny. White and gray gradient background. Don't make it so ugly, make it pretty but very funny. Digital art Draw only from the waist up.`,
+  `${KEEP_PHOTO} A very funny black and white caricature with exaggerated features. Identify the flaws and make them even bigger. Make it very funny. Solid white background. Don't make it so ugly, make it pretty but very funny. Digital art. Portrait photo type`,
+  `${KEEP_PHOTO} A very funny black and white caricature with exaggerated features. Identify the flaws and make them even bigger. Make it very funny. Solid white background. Don't make it so ugly, make it pretty but very funny. Digital art Draw only from the waist up.`,
 ];
 
 let openai: OpenAI | undefined;
