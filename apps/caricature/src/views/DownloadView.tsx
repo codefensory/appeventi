@@ -77,10 +77,12 @@ export const DownloadView = () => {
         ctx.drawImage(img, 40, 25, 1084, 1084);
         ctx.restore();
 
-        // 3. Logo y mensaje como imágenes, sin texto dibujado.
+        // 3. Logo a la izquierda y mensaje a la derecha, dentro de la franja
+        //    bajo la foto, sin texto dibujado.
         const drawContained = (
           image: HTMLImageElement,
-          centerX: number,
+          edgeX: number,
+          align: "left" | "right",
           centerY: number,
           maxWidth: number,
           maxHeight: number,
@@ -93,15 +95,23 @@ export const DownloadView = () => {
           const height = image.height * scale;
           ctx.drawImage(
             image,
-            centerX - width / 2,
+            align === "left" ? edgeX : edgeX - width,
             centerY - height / 2,
             width,
             height,
           );
         };
 
-        drawContained(logo, canvas.width / 2, 1150, 430, 80);
-        drawContained(message, canvas.width / 2, 1245, 500, 95);
+        const stripCenterY = (1109 + canvas.height) / 2;
+        drawContained(logo, 60, "left", stripCenterY, 420, 80);
+        drawContained(
+          message,
+          canvas.width - 60,
+          "right",
+          stripCenterY,
+          480,
+          95,
+        );
 
         // 5. Guardar preview del canvas
         const dataUrl = canvas.toDataURL("image/png");
