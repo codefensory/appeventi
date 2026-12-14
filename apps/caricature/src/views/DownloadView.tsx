@@ -52,66 +52,27 @@ export const DownloadView = () => {
           return;
         }
 
-        // 1. Cargar imagen original (caricatura) y el arte de la marca.
+        // 1. Cargar la caricatura y el marco de marca (PNG con la ventana
+        //    de la foto transparente y el logo ASUS Business en la franja).
         const img = await loadImage(selectedImage, "anonymous");
-        const [logo, message] = await Promise.all([
-          loadImage("/logo.png"),
-          loadImage("/message.png"),
-        ]);
+        const frame = await loadImage("/frame.png");
 
-        // 2. Lienzo final: fondo blanco sólido.
+        // 2. Lienzo final con la misma proporción del arte (3284 x 3840).
         const canvas = document.createElement("canvas");
         canvas.width = 1164;
-        canvas.height = 1318;
+        canvas.height = Math.round((canvas.width * 3840) / 3284);
         const ctx = canvas.getContext("2d");
         if (!ctx) throw new Error("No se pudo crear el contexto del canvas");
 
-        ctx.fillStyle = "#ffffff";
+        // 3. La caricatura cubre todo el lienzo (recorte centrado) y el marco
+        //    se dibuja encima: solo se ve a través del hueco redondeado.
+        const scale = Math.max(canvas.width / img.width, canvas.height / img.height);
+        const drawW = img.width * scale;
+        const drawH = img.height * scale;
+        ctx.fillStyle = "#1f2839";
         ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-        // 3. Caricatura con esquinas redondeadas.
-        ctx.save();
-        ctx.beginPath();
-        ctx.roundRect(40, 25, 1084, 1084, 32);
-        ctx.clip();
-        ctx.drawImage(img, 40, 25, 1084, 1084);
-        ctx.restore();
-
-        // 3. Logo a la izquierda y mensaje a la derecha, dentro de la franja
-        //    bajo la foto, sin texto dibujado.
-        const drawContained = (
-          image: HTMLImageElement,
-          edgeX: number,
-          align: "left" | "right",
-          centerY: number,
-          maxWidth: number,
-          maxHeight: number,
-        ) => {
-          const scale = Math.min(
-            maxWidth / image.width,
-            maxHeight / image.height,
-          );
-          const width = image.width * scale;
-          const height = image.height * scale;
-          ctx.drawImage(
-            image,
-            align === "left" ? edgeX : edgeX - width,
-            centerY - height / 2,
-            width,
-            height,
-          );
-        };
-
-        const stripCenterY = (1109 + canvas.height) / 2;
-        drawContained(logo, 60, "left", stripCenterY, 420, 80);
-        drawContained(
-          message,
-          canvas.width - 60,
-          "right",
-          stripCenterY,
-          480,
-          95,
-        );
+        ctx.drawImage(img, (canvas.width - drawW) / 2, (canvas.height - drawH) / 2, drawW, drawH);
+        ctx.drawImage(frame, 0, 0, canvas.width, canvas.height);
 
         // 5. Guardar preview del canvas
         const dataUrl = canvas.toDataURL("image/png");
@@ -188,7 +149,7 @@ export const DownloadView = () => {
                 value={qrValue ?? ""}
                 size={140}
                 bgColor="#fff"
-                fgColor="#000000"
+                fgColor="#0064D2"
                 title="Código QR para descargar la caricatura"
               />
             </div>

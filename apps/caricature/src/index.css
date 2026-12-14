@@ -13,8 +13,8 @@
  * los tamaños crecen o disminuyen juntos sin depender de la resolución.
  */
 :root {
-  --brand-primary: #000000;
-  --brand-strong: #000000;
+  --brand-primary: #0064d2;
+  --brand-strong: #0064d2;
   font-family: "Comfortaa", sans-serif;
   color: #111111;
   background: #ffffff;
@@ -144,7 +144,7 @@ input {
 
 .home-title-highlight {
   display: inline-block;
-  background: linear-gradient(to right, var(--brand-strong), #6b6b6b, var(--brand-strong));
+  background: linear-gradient(to right, var(--brand-strong), #4da3ff, var(--brand-strong));
   background-clip: text;
   color: transparent;
   font-size: calc(40 * var(--u));
@@ -221,7 +221,7 @@ input {
 }
 
 .image-card__image.is-selected {
-  box-shadow: 0 0 calc(24 * var(--u)) 0 rgba(0, 0, 0, 0.2);
+  box-shadow: 0 0 calc(24 * var(--u)) 0 rgba(0, 100, 210, 0.35);
 }
 
 .preview-content {
@@ -382,13 +382,13 @@ input {
 }
 
 .app-button:hover {
-  background: #1f1f1f;
+  background: #0054b0;
 }
 
 .app-button:focus-visible {
   outline: none;
   box-shadow:
-    0 0 0 calc(4 * var(--u)) rgba(0, 0, 0, 0.4),
+    0 0 0 calc(4 * var(--u)) rgba(0, 100, 210, 0.4),
     0 calc(4 * var(--u)) calc(6 * var(--u)) rgba(0, 0, 0, 0.15);
 }
 
@@ -416,14 +416,14 @@ input {
 }
 
 .cancel-button {
-  color: #000000;
-  border-color: #000000;
+  color: var(--brand-strong);
+  border-color: var(--brand-strong);
   background: #ffffff;
 }
 
 .cancel-button:hover {
-  color: #000000;
-  border-color: #000000;
+  color: var(--brand-strong);
+  border-color: var(--brand-strong);
   background: #ffffff;
 }
 
@@ -494,7 +494,7 @@ input {
 }
 
 .generating-copy h2 {
-  color: #000000;
+  color: var(--brand-strong);
   font-size: calc(28 * var(--u));
 }
 
@@ -526,7 +526,7 @@ input {
 }
 
 .select-copy h2 {
-  color: #000000;
+  color: var(--brand-strong);
   font-size: calc(28 * var(--u));
 }
 
@@ -568,8 +568,7 @@ input {
   display: block;
   width: 100%;
   height: auto;
-  border: calc(4 * var(--u)) solid var(--brand-primary);
-  border-radius: calc(24 * var(--u));
+  border-radius: calc(12 * var(--u));
   box-shadow:
     0 calc(8 * var(--u)) calc(40 * var(--u)) rgba(0, 0, 0, 0.25),
     0 calc(1.5 * var(--u)) calc(8 * var(--u)) rgba(0, 0, 0, 0.1);
@@ -580,7 +579,7 @@ input {
   align-items: center;
   justify-content: center;
   width: 100%;
-  aspect-ratio: 1164 / 1318;
+  aspect-ratio: 1164 / 1361;
   border-radius: calc(24 * var(--u));
   background: #f3f4f6;
   color: #9ca3af;
@@ -619,7 +618,7 @@ input {
 .download-spinner {
   width: calc(96 * var(--u));
   height: calc(96 * var(--u));
-  border: calc(8 * var(--u)) solid rgba(0, 0, 0, 0.15);
+  border: calc(8 * var(--u)) solid rgba(0, 100, 210, 0.15);
   border-top-color: var(--brand-primary);
   border-radius: 50%;
   animation: spin 1s linear infinite;

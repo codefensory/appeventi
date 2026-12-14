@@ -20,7 +20,7 @@ export const ImageCarousel = ({ className }: { className?: string }) => {
   return (
     <div className={`embla home-carousel ${className ?? ""}`} ref={emblaRef}>
       <div className="embla__container">
-        {Array.from({ length: 6 }).map((_, index) => (
+        {Array.from({ length: 5 }).map((_, index) => (
           <img
             key={index}
             className="embla__slide"
