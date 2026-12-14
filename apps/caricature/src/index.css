@@ -78,6 +78,16 @@ input {
   }
 }
 
+.view-background {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-repeat: repeat;
+  background-size: calc(260 * var(--u));
+  opacity: 0.14;
+  pointer-events: none;
+}
+
 .view-content {
   position: absolute;
   inset: 0;

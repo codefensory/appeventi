@@ -11,6 +11,11 @@ import { DownloadView } from "./views/DownloadView";
 
 const CustomView: typeof View = ({ viewId, children }) => (
   <View viewId={viewId} style={{ background: "#ffffff" }}>
+    <div
+      className="view-background"
+      style={{ backgroundImage: "url(background.png)" }}
+      aria-hidden="true"
+    />
     <div className="view-content">{children}</div>
   </View>
 );

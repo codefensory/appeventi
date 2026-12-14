@@ -4,19 +4,9 @@ import type { VercelRequest, VercelResponse } from "@vercel/node";
 export const runtime = "nodejs";
 export const maxDuration = 60;
 
-// El cliente reportó que, cuando la foto no tiene gestos con las manos, el modelo
-// inventaba poses y objetos (taza, libro, pose pensativa). Estas reglas atan el
-// resultado a la foto: solo se exageran los rasgos del rostro.
-const KEEP_PHOTO =
-  "Keep the exact same pose, head angle, expression, hand gestures and framing as the photo. " +
-  "Never add hands, arms or gestures that are not in the photo. " +
-  "Do not add any object, prop or accessory that is not in the photo (no mugs, cups, books, phones, pens, hats, glasses or animals). " +
-  "Keep the same clothing and hairstyle. Only the facial features are exaggerated.";
+const PORTRAIT_PROMPT = "Transform the person in the input photo into a polished executive portrait in a semi-realistic digital illustration style, inspired by corporate editorial comics. Preserve their identity, facial features, skin tone, apparent age, hairstyle, and natural expression. Keep any glasses, facial hair, or distinctive features visible in the original photo. Maintain realistic facial proportions.\n\nDress the person in a well-tailored navy blue blazer with structured shoulders and clearly visible lapels, over a simple, neutral-colored shirt or blouse. Adapt the blazer’s fit to the person and maintain the same level of formality for men and women.\n\nUse a vertical 4:5 composition, framed from the chest up, with an upright posture, shoulders slightly turned, and eyes looking at the camera. Keep the expression confident and natural. Use clean outlines, soft shading, and subtle highlights in the hair.\n\nSet the portrait against a modern technology exhibition booth in navy and electric blue, with diagonal light accents and a softly blurred background. Keep the face, hair, and blazer lapels crisp and well defined. No text, logos, or watermarks.";
 
-const prompts = [
-  `${KEEP_PHOTO} A very funny black and white caricature with exaggerated features. Identify the flaws and make them even bigger. Make it very funny. Solid white background. Don't make it so ugly, make it pretty but very funny. Digital art. Portrait photo type`,
-  `${KEEP_PHOTO} A very funny black and white caricature with exaggerated features. Identify the flaws and make them even bigger. Make it very funny. Solid white background. Don't make it so ugly, make it pretty but very funny. Digital art Draw only from the waist up.`,
-];
+const prompts = [PORTRAIT_PROMPT, PORTRAIT_PROMPT];
 
 let openai: OpenAI | undefined;
 
