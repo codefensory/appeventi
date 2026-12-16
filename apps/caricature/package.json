@@ -1,11 +1,13 @@
 {
   "name": "caricature",
   "version": "0.0.1",
+  "type": "module",
   "scripts": {
     "build": "vite build",
     "build:dev": "vite build --mode development",
     "build:start": "vite preview",
     "dev": "vite",
+    "dev:vercel": "pnpm dlx vercel dev",
     "build2": "NODE_ENV=production rspack build",
     "build:dev2": "NODE_ENV=development rspack build",
     "build:start2": "cd dist && rspack serve",
@@ -20,6 +22,7 @@
     "@types/node": "^24.0.10",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
+    "@vercel/node": "^12.0.1",
     "@vitejs/plugin-react": "^4.6.0",
     "autoprefixer": "^10.1.0",
     "css-loader": "^7.1.2",

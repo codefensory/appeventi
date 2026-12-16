@@ -33,7 +33,7 @@ Se mantuvieron los scripts originales con el sufijo "2" para compatibilidad:
 ## Características mantenidas
 
 ✅ **Module Federation**: Configurado con `@originjs/vite-plugin-federation`
-✅ **Variables de entorno**: Configuradas en `define` de Vite
+✅ **Variables de entorno**: Las públicas usan `import.meta.env.VITE_*`; las privadas solo están disponibles en las funciones serverless
 ✅ **React**: Configurado con `@vitejs/plugin-react`
 ✅ **CSS/PostCSS**: Configurado con PostCSS
 ✅ **Puerto 8080**: Mantenido tanto para desarrollo como preview
@@ -66,6 +66,24 @@ npm run build:start
 ## Notas técnicas
 
 - La configuración está en formato `.mjs` para compatibilidad con ES modules
-- Se mantuvieron las mismas variables de entorno que Rspack
+- Las variables `VITE_*` se exponen al frontend; la credencial de OpenAI se mantiene únicamente en el servidor
 - El Module Federation funciona igual que antes
 - El puerto 8080 se mantiene para compatibilidad con la configuración existente
+
+## Funciones serverless y variables privadas
+
+La aplicación no usa base de datos. La única función de Vercel está en `api/`:
+
+- `POST /api/generate`: llama a OpenAI sin exponer la clave al navegador.
+
+En Vercel deben configurarse estas variables privadas, sin el prefijo `VITE_`:
+
+```env
+OPENAI_API_KEY=...
+```
+
+Las únicas variables `VITE_` son las públicas de Cloudinary. Para probar frontend y funciones localmente:
+
+```bash
+pnpm dev:vercel
+```

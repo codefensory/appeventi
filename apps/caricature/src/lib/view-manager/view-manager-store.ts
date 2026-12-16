@@ -12,6 +12,7 @@ interface ViewState {
   setGeneratedImages: (images: string[]) => void;
   setSelectedImage: (img: string) => void;
   clearCapturedImage: () => void;
+  clearExperience: () => void;
 }
 
 const useViewStore = create<ViewState>((set) => ({
@@ -53,6 +54,13 @@ const useViewStore = create<ViewState>((set) => ({
   setSelectedImage: (img) => set({ selectedImage: img }),
 
   clearCapturedImage: () => set({ capturedImage: null }),
+
+  clearExperience: () =>
+    set({
+      capturedImage: null,
+      generatedImages: [],
+      selectedImage: null,
+    }),
 }));
 
 export default useViewStore;

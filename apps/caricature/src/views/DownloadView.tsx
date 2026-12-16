@@ -2,14 +2,25 @@ import useViewStore from "../lib/view-manager/view-manager-store";
 import QRCode from "react-qr-code";
 import { Button } from "../components/Button";
 import { useEffect, useState } from "react";
+import { BrandLogo } from "../components/BrandLogo";
 
 const CLOUDINARY_UPLOAD_PRESET = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET;
 const CLOUDINARY_CLOUD_NAME = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME;
 const CLOUDINARY_API = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`;
 
+const loadImage = (src: string, crossOrigin?: "anonymous") =>
+  new Promise<HTMLImageElement>((resolve, reject) => {
+    const image = new window.Image();
+    if (crossOrigin) image.crossOrigin = crossOrigin;
+    image.onload = () => resolve(image);
+    image.onerror = reject;
+    image.src = src;
+  });
+
 export const DownloadView = () => {
+  const storedSelectedImage = useViewStore((s) => s.selectedImage);
   const selectedImage =
-    useViewStore((s) => s.selectedImage) ??
+    storedSelectedImage ??
     (() => {
       // Si no hay imagen seleccionada, usa una imagen random de internet
       const ejemplos = [
@@ -32,54 +43,48 @@ export const DownloadView = () => {
       setLoading(true);
       setError(null);
       try {
-        // Si la imagen ya es una URL remota, no la subas
-        if (selectedImage.startsWith("http")) {
+        // Solo evitamos procesar la imagen de ejemplo. Las URLs devueltas por
+        // la función sí deben pasar por el marco y el logo final.
+        if (!storedSelectedImage && selectedImage.startsWith("http")) {
           setCloudinaryUrl(selectedImage);
           setPreviewUrl(selectedImage);
           setLoading(false);
           return;
         }
 
-        // 1. Cargar imagen original (caricatura)
-        const img = await new Promise<HTMLImageElement>((resolve, reject) => {
-          const image = new window.Image();
-          image.onload = () => resolve(image);
-          image.onerror = reject;
-          image.src = selectedImage;
-        });
+        // 1. Cargar la caricatura y el marco de marca (PNG con la ventana
+        //    de la foto transparente y el logo ASUS Business en la franja).
+        const img = await loadImage(selectedImage, "anonymous");
+        const frame = await loadImage("/frame.png");
 
-        // 2. Cargar el marco
-        const frame = await new Promise<HTMLImageElement>((resolve, reject) => {
-          const image = new window.Image();
-          image.onload = () => resolve(image);
-          image.onerror = reject;
-          image.src = "/frame.png";
-        });
-
-        // 3. Crear canvas del tamaño del marco
+        // 2. Lienzo final con la misma proporción del arte (3284 x 3840).
         const canvas = document.createElement("canvas");
-        canvas.width = frame.width;
-        canvas.height = frame.height;
+        canvas.width = 1164;
+        canvas.height = Math.round((canvas.width * 3840) / 3284);
         const ctx = canvas.getContext("2d");
         if (!ctx) throw new Error("No se pudo crear el contexto del canvas");
 
-        // 4. Dibujar el marco como fondo
-        ctx.drawImage(frame, 0, 0, frame.width, frame.height);
+        // 3. La caricatura cubre todo el lienzo (recorte centrado) y el marco
+        //    se dibuja encima: solo se ve a través del hueco redondeado.
+        const scale = Math.max(canvas.width / img.width, canvas.height / img.height);
+        const drawW = img.width * scale;
+        const drawH = img.height * scale;
+        ctx.fillStyle = "#1f2839";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, (canvas.width - drawW) / 2, (canvas.height - drawH) / 2, drawW, drawH);
+        ctx.drawImage(frame, 0, 0, canvas.width, canvas.height);
 
-        // 5. Dibujar la imagen generada en la posición y tamaño deseados
-        ctx.drawImage(img, 40, 25, 1084, 1084);
-
-        // 6. Guardar preview del canvas
+        // 5. Guardar preview del canvas
         const dataUrl = canvas.toDataURL("image/png");
         if (isMounted) setPreviewUrl(dataUrl);
 
-        // 7. Convertir canvas a blob
+        // 6. Convertir canvas a blob
         const blob = await new Promise<Blob | null>((resolve) =>
-          canvas.toBlob(resolve, "image/png")
+          canvas.toBlob(resolve, "image/png"),
         );
         if (!blob) throw new Error("No se pudo convertir el canvas a imagen");
 
-        // 8. Subir a Cloudinary
+        // 7. Subir a Cloudinary
         const formData = new FormData();
         formData.append("file", blob, "caricatura.png");
         formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
@@ -96,7 +101,7 @@ export const DownloadView = () => {
           }
           setLoading(false);
         }
-      } catch (e) {
+      } catch {
         if (isMounted) {
           setError("Error procesando o subiendo la imagen");
           setLoading(false);
@@ -112,55 +117,45 @@ export const DownloadView = () => {
   const qrValue = cloudinaryUrl;
 
   return (
-    <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full flex flex-col items-center justify-center gap-8">
+    <div className="screen-content download-content">
       {loading ? (
-        <div className="flex flex-col items-center gap-4 mt-8">
-          <div className="w-24 h-24 border-8 border-red-200 border-t-red-500 rounded-full animate-spin" />
-          <span className="text-lg font-bold text-gray-600 animate-pulse">
-            Preparando tu caricatura...
-          </span>
+        <div className="download-loading">
+          <div className="download-spinner" />
+          <span>Preparando tu caricatura...</span>
         </div>
       ) : error ? (
-        <div className="text-red-600 font-bold">{error}</div>
+        <div className="download-error">{error}</div>
       ) : (
         <>
-          <img src="logo.png" alt="logo" className="w-72 mb-8" />
-          <div className="relative flex items-center justify-center">
+          <BrandLogo />
+          <div className="download-image-wrap">
             {previewUrl ? (
               <img
                 src={previewUrl}
                 alt="Caricatura generada"
-                className="w-96 object-cover rounded-3xl border-4 border-red-400 shadow-2xl transition-all duration-300"
-                style={{
-                  boxShadow:
-                    "0 8px 40px 0 rgba(239,68,68,0.25), 0 1.5px 8px 0 rgba(0,0,0,0.10)",
-                }}
+                className="download-image"
               />
             ) : (
-              <div className="w-96 h-96 flex items-center justify-center bg-gray-100 rounded-3xl animate-pulse">
-                <span className="text-gray-400">Cargando preview...</span>
+              <div className="download-image-placeholder">
+                <span>Cargando preview...</span>
               </div>
             )}
           </div>
-          <div className="flex flex-col items-center gap-3 mt-2">
-            <h2 className="text-3xl font-black text-center text-gray-800">
-              ¡Te ves super!
-            </h2>
-            <span className="text-lg font-bold text-gray-700 mb-1">
-              Escanea el QR para descargar
-            </span>
-            <div className="bg-white p-3 rounded-xl shadow-lg border border-red-200">
+          <div className="download-copy">
+            <h2>¡Te ves super!</h2>
+            <span>Escanea el QR para descargar</span>
+            <div className="download-qr">
               <QRCode
                 value={qrValue ?? ""}
                 size={140}
                 bgColor="#fff"
-                fgColor="#ef4444"
+                fgColor="#0064D2"
                 title="Código QR para descargar la caricatura"
               />
             </div>
           </div>
           <Button
-            className="text-xl mt-2"
+            className="download-button"
             onClick={() => setView("home")}
             disabled={loading}
           >
